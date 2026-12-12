@@ -1,0 +1,12 @@
+.env
+instance/*
+!instance/.gitkeep
+logs/*
+!logs/.gitkeep
+__pycache__/
+*.pyc
+.pytest_cache/
+venv/
+.venv/
+static/uploads/*
+!static/uploads/.gitkeep
