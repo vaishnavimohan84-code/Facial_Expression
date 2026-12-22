@@ -1,0 +1,4 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "ignoreCommand": "echo 'Deploy this Flask app with Docker Compose on a VPS.' && exit 0"
+}

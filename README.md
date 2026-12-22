@@ -101,6 +101,8 @@ Bootstrap, Bootstrap-Icons and Chart.js are bundled in `static/vendor`, so the U
 Password hashing (PBKDF2-SHA256) · session cookies HttpOnly/SameSite (+Secure in production) · session reset on login · CSRF on all state-changing requests · login throttling (5 failures/10 min; per process) · upload checks on extension, real image content, size (default 5 MB) and pixel count · random server-side filenames · uploads stored **outside** `static/` and served only via `/media/<id>/…` to the owner or an admin · parameterised ORM queries · role-based admin routes · security headers/CSP · rotating log file `logs/app.log` · friendly errors for missing models, missing images and invalid images.
 
 ## 8. Deployment
+Vercel builds are intentionally skipped; this app requires persistent storage and is deployed with Docker Compose.
+
 ### Docker on a Linux VPS
 The repository includes a Docker Compose setup with persistent SQLite, upload and log storage:
 ```bash
