@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}FER System{% endblock %} · Facial Expression Recognition</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/icons/bootstrap-icons.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+{% block body %}
+  <nav class="navbar navbar-expand-lg public-nav sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="{{ url_for('auth.home') }}"><span class="brand-logo"><i class="bi bi-emoji-smile"></i></span> FER System</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#pubNav"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="pubNav">
+        <ul class="navbar-nav me-auto ms-lg-4">
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.home') }}#about">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.home') }}#algorithms">Algorithms</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.home') }}#emotions">Emotions</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.home') }}#objectives">Objectives</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.home') }}#tech">Technology</a></li>
+        </ul>
+        <div class="d-flex gap-2">
+          {% if current_user.is_authenticated %}
+            <a class="btn btn-primary" href="{{ url_for('dashboard.dashboard_page') }}">Open dashboard</a>
+          {% else %}
+            <a class="btn btn-outline-primary" href="{{ url_for('auth.login_page') }}">Login</a>
+            <a class="btn btn-primary" href="{{ url_for('auth.register_page') }}">Register</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+  <div class="container mt-3">{% include '_flash.html' %}</div>
+  {% block content %}{% endblock %}
+{% endblock %}
+<script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

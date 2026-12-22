@@ -1,0 +1,23 @@
+{% extends "layout_app.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page %}
+<div class="page-head"><div><h1>Dashboard Overview</h1><p>Welcome back, {{ current_user.name.split()[0] }}! Here is your recognition activity.</p></div></div>
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3"><div class="card-x"><div class="stat"><div class="ico ico-blue"><i class="bi bi-activity"></i></div><div><div class="lbl">Total predictions</div><div class="val" id="sTotal">–</div></div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="card-x"><div class="stat"><div class="ico ico-green"><i class="bi bi-images"></i></div><div><div class="lbl">Images analysed</div><div class="val" id="sImages">–</div></div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="card-x"><div class="stat"><div class="ico ico-purple"><i class="bi bi-emoji-smile"></i></div><div><div class="lbl">Most frequent emotion</div><div class="val text-capitalize" id="sTop">–</div></div></div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="card-x"><div class="stat"><div class="ico ico-orange"><i class="bi bi-cpu"></i></div><div><div class="lbl">Models available</div><div class="val" id="sModels">–</div></div></div></div></div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-lg-5"><div class="card-x"><h5>Emotion distribution</h5><div class="chart-box" id="emoWrap"><canvas id="emoChart"></canvas></div></div></div>
+  <div class="col-lg-4"><div class="card-x"><h5>Algorithm usage</h5><div class="chart-box" id="algoWrap"><canvas id="algoChart"></canvas></div></div></div>
+  <div class="col-lg-3"><div class="card-x d-flex flex-column"><h5>Quick upload</h5>
+    <p class="text-muted small">Analyse a new face image in seconds.</p>
+    <a href="{{ url_for('prediction.upload_page') }}" class="dropzone text-decoration-none text-reset flex-grow-1 d-flex flex-column justify-content-center">
+      <i class="bi bi-cloud-arrow-up"></i><div class="fw-semibold mt-2">Upload image</div><div class="small text-muted">JPG / PNG</div></a>
+    <a href="{{ url_for('prediction.comparison_page') }}" class="btn btn-outline-primary mt-3">Compare 4 algorithms</a></div></div>
+</div>
+<div class="card-x"><div class="d-flex justify-content-between"><h5>Recent prediction history</h5><a href="{{ url_for('prediction.history_page') }}">View all</a></div>
+  <div class="table-responsive"><table class="table mb-0"><thead><tr><th>Image</th><th>Emotion</th><th>Algorithm</th><th>Confidence</th><th>Time</th><th></th></tr></thead><tbody id="recentBody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}

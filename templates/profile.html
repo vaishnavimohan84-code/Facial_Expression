@@ -1,0 +1,29 @@
+{% extends "layout_app.html" %}
+{% block title %}Profile{% endblock %}
+{% block page %}
+<div class="page-head"><div><h1>My Profile</h1><p>Manage your account details and password.</p></div></div>
+<div class="row g-3">
+  <div class="col-lg-4"><div class="card-x text-center">
+    <div class="avatar mx-auto mb-3" style="width:84px;height:84px;font-size:2rem">{{ current_user.name[:1]|upper }}</div>
+    <h5 class="mb-0">{{ current_user.name }}</h5><div class="text-muted">{{ current_user.email }}</div>
+    <div class="mt-2"><span class="badge-soft {{ 'b-purple' if current_user.is_admin else 'b-blue' }}">{{ current_user.role|capitalize }}</span></div>
+    <hr><div class="row text-center"><div class="col"><div class="fs-4 fw-bold">{{ stats.total }}</div><small class="text-muted">Predictions</small></div>
+      <div class="col"><div class="fs-4 fw-bold">{{ stats.images }}</div><small class="text-muted">Images</small></div></div>
+    <hr><small class="text-muted">Member since {{ current_user.created_at.strftime('%d %b %Y') }}</small></div></div>
+  <div class="col-lg-8">
+    <div class="card-x mb-3"><h5>Account details</h5>
+      <form method="post" class="needs-validation" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="details">
+        <div class="mb-3"><label class="form-label fw-semibold">Full name</label><input name="name" class="form-control {{ 'is-invalid' if errors.name }}" value="{{ current_user.name }}" required minlength="2" maxlength="100"><div class="invalid-feedback">{{ errors.name or 'Name must be 2-100 characters.' }}</div></div>
+        <div class="mb-3"><label class="form-label fw-semibold">Email</label><input class="form-control" value="{{ current_user.email }}" disabled></div>
+        <button class="btn btn-primary">Save changes</button></form></div>
+    <div class="card-x"><h5>Change password</h5>
+      <form method="post" class="needs-validation" novalidate autocomplete="off">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="password">
+        <div class="mb-3"><label class="form-label fw-semibold">Current password</label><input type="password" name="current_password" class="form-control {{ 'is-invalid' if errors.current_password }}" required><div class="invalid-feedback">{{ errors.current_password or 'Required.' }}</div></div>
+        <div class="row"><div class="col-md-6 mb-3"><label class="form-label fw-semibold">New password</label><input type="password" name="new_password" class="form-control {{ 'is-invalid' if errors.new_password }}" required minlength="8"><div class="invalid-feedback">{{ errors.new_password or 'At least 8 characters.' }}</div></div>
+          <div class="col-md-6 mb-3"><label class="form-label fw-semibold">Confirm new password</label><input type="password" name="confirm_password" class="form-control {{ 'is-invalid' if errors.confirm_password }}" required><div class="invalid-feedback">{{ errors.confirm_password or 'Passwords must match.' }}</div></div></div>
+        <button class="btn btn-purple">Update password</button></form></div>
+  </div>
+</div>
+{% endblock %}

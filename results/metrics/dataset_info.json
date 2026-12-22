@@ -1,0 +1,35 @@
+{
+  "name": "fer_1000",
+  "classes": [
+    "angry",
+    "disgust",
+    "fear",
+    "happy",
+    "neutral",
+    "sad",
+    "surprise"
+  ],
+  "image_size": 48,
+  "splits": {
+    "train": {
+      "angry": 111,
+      "disgust": 12,
+      "fear": 114,
+      "happy": 201,
+      "neutral": 138,
+      "sad": 135,
+      "surprise": 89
+    },
+    "test": {
+      "angry": 27,
+      "disgust": 3,
+      "fear": 29,
+      "happy": 49,
+      "neutral": 34,
+      "sad": 35,
+      "surprise": 23
+    }
+  },
+  "validation_split": 0.2,
+  "target_domain": "synthetic shift"
+}

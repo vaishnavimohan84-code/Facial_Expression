@@ -6,10 +6,10 @@ Flask + PyTorch + OpenCV + SQLAlchemy web application that serves three **real t
 classifier – with authentication, image upload, prediction,
 3-algorithm comparison, performance dashboards, history, PDF/CSV/Excel reports and an admin console.
 
-> **Important – read first.** This zip contains **no trained model files** and **no evaluation results**,
-> because those come from *your* training run on *your* dataset. Until you add them the app runs, but
-> predictions return a clear "model file not found" message and the performance page says "no results yet".
-> Nothing is faked. See **Step 2** below – it takes one command.
+> **Pretrained assets included.** This repository includes CNN, DANN and CNCL-IR checkpoints and their
+> evaluation reports from a 200-image `fer_1000` test split. The recorded accuracies are 26.5%, 26.0%
+> and 27.0%, respectively. These are reference results from a small dataset, not accuracy guarantees.
+> Use **Step 2** to reproduce or replace the models with your own training run.
 
 ---
 ## 1. Local setup (Windows)
@@ -22,10 +22,12 @@ copy .env.example .env          # then edit .env (SECRET_KEY, ADMIN_EMAIL / ADMI
 ```
 (Or just double-click `run_windows.bat`.) Python 3.10–3.13 works.
 
-## 2. Get the trained models (choose ONE)
+## 2. Reproduce or replace the included models
+The included checkpoints are in `saved_models/`, and their test metrics are in `results/metrics/`.
+Choose one of the following options to replace or regenerate them:
 ### Option A – train with the included script (recommended)
 ```powershell
-python train_models.py --data-root "C:\Users\vaishnavi\OneDrive\Desktop\project\fer_1000" --epochs 20
+python train_models.py --data-root "C:\path\to\fer_1000" --epochs 20
 ```
 This uses the **same architectures, preprocessing (48×48 grayscale, mean/std 0.5) and recipe as your notebook**, then writes:
 * `saved_models/CNN_model.pth`, `DANN_model.pth`, `CNCL_IR_model.pth`
@@ -36,8 +38,8 @@ Options: `--models cnn dann` · `--epochs N` · `--evaluate-only` (re-evaluate e
 `--raf-root <RAF-DB folder>` (uses RAF-DB as the DANN target domain **and** reports independent target-domain metrics; without it DANN uses the notebook's synthetic domain shift).
 Dataset must be `train/<emotion>/…` and `test/<emotion>/…` with the seven folders `angry, disgust, fear, happy, neutral, sad, surprise`.
 
-### Option B – reuse what your notebook already produced
-The notebook (`notebooks/FER_Deep_Learning_Project.ipynb`) writes to `Deep_Learning_FER/`. Copy:
+### Option B – reuse output from a separate notebook
+If you maintain a training notebook separately, copy its output files into this project's matching paths:
 | From notebook output | To this project |
 |---|---|
 | `Deep_Learning_FER/saved_models/*.pth` | `saved_models/` |
@@ -85,7 +87,7 @@ deep_learning/   cnn_model.py dann_model.py cncl_ir_model.py preprocessing.py pr
 routes/          auth.py prediction.py dashboard.py reports.py admin.py helpers.py
 services/        prediction_service.py metrics_service.py
 templates/  static/{css,js,vendor}  saved_models/  results/{metrics,graphs,confusion_matrices,predictions}
-notebooks/FER_Deep_Learning_Project.ipynb   tests/
+tests/ (training notebook is maintained separately)
 ```
 Bootstrap, Bootstrap-Icons and Chart.js are bundled in `static/vendor`, so the UI works offline.
 
@@ -99,6 +101,22 @@ Bootstrap, Bootstrap-Icons and Chart.js are bundled in `static/vendor`, so the U
 Password hashing (PBKDF2-SHA256) · session cookies HttpOnly/SameSite (+Secure in production) · session reset on login · CSRF on all state-changing requests · login throttling (5 failures/10 min; per process) · upload checks on extension, real image content, size (default 5 MB) and pixel count · random server-side filenames · uploads stored **outside** `static/` and served only via `/media/<id>/…` to the owner or an admin · parameterised ORM queries · role-based admin routes · security headers/CSP · rotating log file `logs/app.log` · friendly errors for missing models, missing images and invalid images.
 
 ## 8. Deployment
+### Docker on a Linux VPS
+The repository includes a Docker Compose setup with persistent SQLite, upload and log storage:
+```bash
+git clone https://github.com/vaishnavimohan84-code/Facial_Expression.git
+cd Facial_Expression
+cp .env.example .env
+# Edit .env: set FLASK_ENV=production, a unique SECRET_KEY,
+# ADMIN_EMAIL, ADMIN_PASSWORD, and SESSION_COOKIE_SECURE=true.
+docker compose up --build -d
+docker compose logs -f app
+```
+The app listens on port `8000`. Put it behind an HTTPS reverse proxy (Caddy or Nginx) and allow
+only the required firewall ports before exposing it publicly. The `instance/` and `logs/` folders
+persist across container replacements; model checkpoints and evaluation reports are included in
+the image.
+
 ### Environment variables
 See `.env.example`. Required in production: `FLASK_ENV=production`, `SECRET_KEY`. Model paths: `SAVED_MODELS_DIR` or per-model `CNN_MODEL_PATH`, `DANN_MODEL_PATH`, `CNCL_IR_MODEL_PATH`.
 

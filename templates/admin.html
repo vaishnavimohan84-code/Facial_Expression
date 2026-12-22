@@ -1,0 +1,39 @@
+{% extends "layout_app.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block page %}
+<div class="page-head"><div><h1>Admin Dashboard</h1><p>System overview, users, predictions, models, dataset and performance.</p></div></div>
+<ul class="nav nav-pills mb-3 flex-wrap gap-1" id="adminTabs">
+  {% for id, label in [('overview','Overview'),('users','Users'),('predictions','Predictions'),('models','Models'),('dataset','Dataset'),('perf','Performance')] %}
+  <li class="nav-item"><button class="nav-link {{ 'active' if loop.first }}" data-bs-toggle="pill" data-bs-target="#tab-{{ id }}">{{ label }}</button></li>{% endfor %}
+</ul>
+<div class="tab-content">
+  <div class="tab-pane fade show active" id="tab-overview">
+    <div class="row g-3 mb-3">
+      <div class="col-sm-6 col-xl-3"><div class="card-x"><div class="stat"><div class="ico ico-blue"><i class="bi bi-people"></i></div><div><div class="lbl">Registered users</div><div class="val" id="aUsers">–</div></div></div></div></div>
+      <div class="col-sm-6 col-xl-3"><div class="card-x"><div class="stat"><div class="ico ico-green"><i class="bi bi-activity"></i></div><div><div class="lbl">Total predictions</div><div class="val" id="aPreds">–</div></div></div></div></div>
+      <div class="col-sm-6 col-xl-3"><div class="card-x"><div class="stat"><div class="ico ico-purple"><i class="bi bi-images"></i></div><div><div class="lbl">Images analysed</div><div class="val" id="aImgs">–</div></div></div></div></div>
+      <div class="col-sm-6 col-xl-3"><div class="card-x"><div class="stat"><div class="ico ico-orange"><i class="bi bi-shield-lock"></i></div><div><div class="lbl">Administrators</div><div class="val" id="aAdmins">–</div></div></div></div></div>
+    </div>
+    <div class="row g-3"><div class="col-lg-4"><div class="card-x"><h5>Algorithm usage</h5><div class="chart-box"><canvas id="aAlgo"></canvas></div></div></div>
+      <div class="col-lg-4"><div class="card-x"><h5>Emotion distribution (all users)</h5><div class="chart-box"><canvas id="aEmo"></canvas></div></div></div>
+      <div class="col-lg-4"><div class="card-x"><h5>Recent system activity</h5><div id="aActivity" style="max-height:290px;overflow:auto"></div></div></div></div>
+  </div>
+  <div class="tab-pane fade" id="tab-users"><div class="card-x">
+    <div class="input-group mb-3" style="max-width:420px"><span class="input-group-text bg-white"><i class="bi bi-search"></i></span><input id="uSearch" class="form-control" placeholder="Search users…"></div>
+    <div class="table-responsive"><table class="table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Predictions</th><th>Joined</th><th class="text-end">Actions</th></tr></thead><tbody id="uBody"></tbody></table></div></div></div>
+  <div class="tab-pane fade" id="tab-predictions"><div class="card-x">
+    <div class="row g-2 mb-3"><div class="col-md-3"><select id="pAlgo" class="form-select"><option value="">All algorithms</option>{% for a in ALGORITHMS.values() %}<option>{{ a.name }}</option>{% endfor %}</select></div>
+      <div class="col-md-3"><select id="pEmo" class="form-select"><option value="">All emotions</option>{% for e in EMOTIONS %}<option value="{{ e }}">{{ e|capitalize }}</option>{% endfor %}</select></div></div>
+    <div class="table-responsive"><table class="table"><thead><tr><th>Image</th><th>User</th><th>Emotion</th><th>Algorithm</th><th>Confidence</th><th>Date</th><th></th></tr></thead><tbody id="pBody"></tbody></table></div>
+    <div class="d-flex justify-content-between align-items-center"><small class="text-muted" id="pInfo"></small><ul class="pagination pagination-sm mb-0" id="pPager"></ul></div></div></div>
+  <div class="tab-pane fade" id="tab-models"><div class="row g-3" id="mModels"></div></div>
+  <div class="tab-pane fade" id="tab-dataset"><div class="card-x" id="dDataset"></div></div>
+  <div class="tab-pane fade" id="tab-perf"><div class="card-x"><h5>Performance metrics</h5><div id="perfTable"></div>
+    <a class="btn btn-outline-primary btn-sm mt-3" href="{{ url_for('dashboard.performance_page') }}">Open full performance dashboard</a></div></div>
+</div>
+<div class="modal fade" id="confirmModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+  <div class="modal-header"><h5 class="modal-title">Please confirm</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body" id="confirmText"></div>
+  <div class="modal-footer"><button class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn btn-danger" id="confirmBtn">Confirm</button></div></div></div></div>
+{% endblock %}
+{% block scripts %}<script>const ME = {{ current_user.id }};</script><script src="{{ url_for('static', filename='js/admin.js') }}"></script>{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "layout_app.html" %}
+{% block title %}Reports{% endblock %}
+{% block page %}
+<div class="page-head"><div><h1>Reports</h1><p>Download your prediction results together with the model performance comparison.</p></div></div>
+<div class="row g-3">
+  <div class="col-lg-5"><div class="card-x"><h5>Report options</h5>
+    <div class="mb-3"><label class="form-label fw-semibold">Algorithm</label><select id="rAlgo" class="form-select"><option value="">All algorithms</option>{% for a in ALGORITHMS.values() %}<option>{{ a.name }}</option>{% endfor %}</select></div>
+    <div class="mb-3"><label class="form-label fw-semibold">Emotion</label><select id="rEmo" class="form-select"><option value="">All emotions</option>{% for e in EMOTIONS %}<option value="{{ e }}">{{ e|capitalize }}</option>{% endfor %}</select></div>
+    {% if current_user.is_admin %}<div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="rAll"><label class="form-check-label" for="rAll">Include all users' predictions (admin)</label></div>{% endif %}
+    <p class="small text-muted mb-0">Reports contain the project title, your details, image reference, predicted emotion, confidence, algorithm, timestamp and the model comparison.</p></div></div>
+  <div class="col-lg-7"><div class="row g-3">
+    {% for fmt, icon, color, label, desc in [('pdf','bi-file-earmark-pdf','b-red','PDF report','Formatted document for submission or printing.'),('csv','bi-filetype-csv','b-green','CSV report','Plain data for analysis in any tool.'),('excel','bi-file-earmark-excel','b-blue','Excel workbook','Summary, predictions and model performance sheets.')] %}
+    <div class="col-md-4"><div class="card-x text-center"><div class="fs-1 {{ 'text-danger' if fmt=='pdf' else 'text-success' if fmt=='csv' else 'text-primary' }}"><i class="bi {{ icon }}"></i></div>
+      <h6 class="mt-2">{{ label }}</h6><p class="small text-muted">{{ desc }}</p>
+      <a class="btn btn-primary btn-sm report-dl" data-fmt="{{ fmt }}" href="#"><i class="bi bi-download me-1"></i>Download</a></div></div>
+    {% endfor %}
+  </div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll(".report-dl").forEach(a => a.addEventListener("click", e => {
+  e.preventDefault();
+  const p = new URLSearchParams();
+  if (rAlgo.value) p.set("algorithm", rAlgo.value);
+  if (rEmo.value) p.set("emotion", rEmo.value);
+  if (document.getElementById("rAll")?.checked) p.set("scope", "all");
+  window.location = `/api/reports/${a.dataset.fmt}?${p}`;
+}));
+</script>
+{% endblock %}

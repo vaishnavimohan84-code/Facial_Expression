@@ -1,0 +1,16 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      FLASK_ENV: production
+      PORT: "10000"
+      SESSION_COOKIE_SECURE: "true"
+      DISABLE_VIT: "${DISABLE_VIT:-true}"
+    ports:
+      - "8000:10000"
+    volumes:
+      - ./instance:/app/instance
+      - ./logs:/app/logs

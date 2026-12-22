@@ -1,0 +1,22 @@
+{% extends "layout_app.html" %}
+{% block title %}Algorithm Comparison{% endblock %}
+{% block page %}
+<div class="page-head"><div><h1>Algorithm Comparison</h1><p>Run the same image through CNN, DANN, CNCL-IR and the pretrained Vision Transformer.</p></div>
+  {% if preloaded %}<a class="btn btn-outline-primary" href="{{ url_for('prediction.comparison_page') }}"><i class="bi bi-plus-lg me-1"></i>New comparison</a>{% endif %}</div>
+{% if not preloaded %}{% set mode = 'compare' %}<div id="uploadWrap" class="mb-4">{% include '_uploader.html' %}</div>{% endif %}
+<div id="resultPanel" hidden></div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/result.js') }}"></script>
+{% if preloaded %}
+<script>renderComparison({{ preloaded|tojson }}, document.getElementById("resultPanel"));</script>
+{% else %}
+<script src="{{ url_for('static', filename='js/uploader.js') }}"></script>
+<script>
+document.addEventListener("fer:compare", e => {
+  renderComparison(e.detail.data.predictions, document.getElementById("resultPanel"));
+  document.getElementById("resultPanel").scrollIntoView({behavior: "smooth"});
+});
+</script>
+{% endif %}
+{% endblock %}

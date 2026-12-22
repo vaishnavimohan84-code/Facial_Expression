@@ -1,0 +1,26 @@
+{% extends "layout_app.html" %}
+{% block title %}Emotion Prediction{% endblock %}
+{% block page %}
+<div class="page-head"><div><h1>Emotion Prediction</h1>
+  <p>{% if prediction %}Result #{{ prediction.id }} · {{ prediction.image }}{% else %}Pick an algorithm and analyse a face image.{% endif %}</p></div>
+  <div class="d-flex gap-2">
+    {% if prediction %}<a class="btn btn-outline-primary" href="{{ url_for('prediction.prediction_page') }}"><i class="bi bi-plus-lg me-1"></i>New prediction</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('prediction.history_page') }}"><i class="bi bi-clock-history me-1"></i>History</a>{% endif %}
+  </div></div>
+{% if not prediction %}{% set mode = 'single' %}<div id="uploadWrap">{% include '_uploader.html' %}</div>{% endif %}
+<div id="resultPanel" class="mt-4" hidden></div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/result.js') }}"></script>
+{% if prediction %}
+<script>renderResult({{ prediction|tojson }}, document.getElementById("resultPanel"));</script>
+{% else %}
+<script src="{{ url_for('static', filename='js/uploader.js') }}"></script>
+<script>
+document.addEventListener("fer:single", e => {
+  renderResult(e.detail.data.prediction, document.getElementById("resultPanel"));
+  document.getElementById("resultPanel").scrollIntoView({behavior: "smooth"});
+});
+</script>
+{% endif %}
+{% endblock %}

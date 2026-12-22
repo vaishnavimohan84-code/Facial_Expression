@@ -1,0 +1,26 @@
+{% extends "layout_app.html" %}
+{% block title %}Model Performance{% endblock %}
+{% block page %}
+<div class="page-head"><div><h1>Model Performance</h1><p>Metrics measured on the held-out test set and read from the saved evaluation files.</p></div>
+  <a href="{{ url_for('reports.reports_page') }}" class="btn btn-outline-primary"><i class="bi bi-download me-1"></i>Export report</a></div>
+<div id="perfNone" class="alert alert-warning" hidden></div>
+<div id="modelStatus" class="row g-3 mb-3"></div>
+<div id="perfBody" hidden>
+  <div class="row g-3 mb-3" id="algoCards"></div>
+  <div class="card-x mb-3"><h5>Algorithm comparison table</h5><div class="table-responsive"><table class="table mb-0"><thead><tr><th>Algorithm</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-score</th><th>Training time</th><th>Testing time</th></tr></thead><tbody id="cmpBody"></tbody></table></div>
+    <small class="text-muted d-block mt-2">Precision, recall and F1 are macro-averaged over the seven classes.</small></div>
+  <div class="row g-3 mb-3">
+    <div class="col-md-6 col-xl-3"><div class="card-x"><h5>Accuracy</h5><div class="chart-box sm"><canvas id="cAcc"></canvas></div></div></div>
+    <div class="col-md-6 col-xl-3"><div class="card-x"><h5>Precision</h5><div class="chart-box sm"><canvas id="cPre"></canvas></div></div></div>
+    <div class="col-md-6 col-xl-3"><div class="card-x"><h5>Recall</h5><div class="chart-box sm"><canvas id="cRec"></canvas></div></div></div>
+    <div class="col-md-6 col-xl-3"><div class="card-x"><h5>F1-score</h5><div class="chart-box sm"><canvas id="cF1"></canvas></div></div></div>
+    <div class="col-md-6"><div class="card-x"><h5>Training time (s)</h5><div class="chart-box sm"><canvas id="cTrain"></canvas></div></div></div>
+    <div class="col-md-6"><div class="card-x"><h5>Testing time (s)</h5><div class="chart-box sm"><canvas id="cTest"></canvas></div></div></div>
+  </div>
+  <h4 class="mt-4 mb-3">Training history</h4>
+  <div class="row g-3 mb-3" id="histCharts"></div>
+  <h4 class="mt-4 mb-3">Confusion matrices</h4>
+  <div class="row g-3" id="cmCards"></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/performance.js') }}"></script>{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="badge-soft b-purple mb-3 d-inline-block">M.Sc. Data Science · Final-year research project</span>
+        <h1>Enhancing <span class="grad">Facial Expression Recognition</span> Through Domain Adaptation and Counterfactual Learning</h1>
+        <p class="lead text-muted mt-3">A full-stack deep-learning system that recognises seven facial emotions and compares a CNN baseline, a Domain-Adversarial Neural Network (DANN) and the proposed Counterfactual Nuisance-Cycle Learning framework (CNCL-IR) on the same image.</p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          {% if current_user.is_authenticated %}
+            <a class="btn btn-primary btn-lg" href="{{ url_for('prediction.upload_page') }}">Analyse an image</a>
+            <a class="btn btn-outline-primary btn-lg" href="{{ url_for('dashboard.performance_page') }}">Model performance</a>
+          {% else %}
+            <a class="btn btn-primary btn-lg" href="{{ url_for('auth.register_page') }}">Get started</a>
+            <a class="btn btn-outline-primary btn-lg" href="{{ url_for('auth.login_page') }}">Login</a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="card-x p-4">
+          <h5 class="mb-3"><i class="bi bi-diagram-3 text-primary me-2"></i>How it works</h5>
+          <ol class="mb-0 ps-3 lh-lg">
+            <li>Upload a JPG / PNG face image</li>
+            <li>OpenCV detects and crops the face</li>
+            <li>The trained PyTorch model predicts the emotion</li>
+            <li>Probabilities, confidence and timing are stored in your history</li>
+            <li>Compare all three algorithms and export PDF / CSV / Excel reports</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="about"><div class="container">
+  <div class="row g-4 align-items-center">
+    <div class="col-lg-6"><h2>About Facial Expression Recognition</h2>
+      <p class="text-muted">Facial Expression Recognition (FER) infers a person's emotional state from a face image. It supports human-computer interaction, driver monitoring, healthcare and education. Models trained on one dataset often degrade on faces captured under different lighting, pose, identity or camera conditions - the <b>domain shift</b> problem.</p>
+      <p class="text-muted mb-0">This project studies two remedies: <b>adversarial domain adaptation (DANN)</b> and the proposed <b>counterfactual nuisance-cycle learning (CNCL-IR)</b>, which separates emotion information from nuisance factors and enforces consistency under counterfactual interventions.</p></div>
+    <div class="col-lg-6"><div class="row g-3">
+      <div class="col-6"><div class="card-x"><div class="stat"><div class="ico ico-blue"><i class="bi bi-people"></i></div><div><div class="lbl">Emotion classes</div><div class="val">7</div></div></div></div></div>
+      <div class="col-6"><div class="card-x"><div class="stat"><div class="ico ico-purple"><i class="bi bi-cpu"></i></div><div><div class="lbl">Algorithms</div><div class="val">3</div></div></div></div></div>
+      <div class="col-6"><div class="card-x"><div class="stat"><div class="ico ico-green"><i class="bi bi-aspect-ratio"></i></div><div><div class="lbl">Input size</div><div class="val">48×48</div></div></div></div></div>
+      <div class="col-6"><div class="card-x"><div class="stat"><div class="ico ico-orange"><i class="bi bi-pc-display"></i></div><div><div class="lbl">Inference</div><div class="val">CPU-ready</div></div></div></div></div>
+    </div></div>
+  </div>
+</div></section>
+
+<section class="section bg-white border-top border-bottom" id="algorithms"><div class="container">
+  <h2>The four recognition options</h2><p class="text-muted mb-4">Three project models plus a pretrained Vision Transformer reference classifier.</p>
+  <div class="row g-4">
+    <div class="col-md-4"><div class="feature"><div class="ico ico-blue"><i class="bi bi-layers"></i></div><h5>1 · CNN</h5>
+      <p class="text-muted mb-0">Baseline Convolutional Neural Network: three Conv-BatchNorm-ReLU-MaxPool blocks, global average pooling and a dense classifier that outputs seven emotion probabilities.</p></div></div>
+    <div class="col-md-4"><div class="feature"><div class="ico ico-purple"><i class="bi bi-shuffle"></i></div><h5>2 · DANN</h5>
+      <p class="text-muted mb-0">Domain-Adversarial Neural Network with a shared feature extractor, an emotion classifier and a domain classifier connected by a Gradient Reversal Layer to learn domain-invariant features.</p></div></div>
+    <div class="col-md-4"><div class="feature"><div class="ico ico-green"><i class="bi bi-arrow-repeat"></i></div><h5>3 · CNCL-IR <span class="badge-soft b-green ms-1">Proposed</span></h5>
+      <p class="text-muted mb-0">Counterfactual Nuisance-Cycle Learning: separate emotion and nuisance encoders, counterfactual nuisance swapping, image reconstruction and cycle-consistency losses before emotion classification.</p></div></div>
+    <div class="col-md-4"><div class="feature"><div class="ico ico-blue"><i class="bi bi-eye"></i></div><h5>4 · Vision Transformer <span class="badge-soft b-blue ms-1">Reliable</span></h5>
+      <p class="text-muted mb-0">A pretrained facial-expression Vision Transformer that provides a reliable reference prediction for difficult or low-confidence images.</p></div></div>
+  </div>
+</div></section>
+
+<section class="section" id="emotions"><div class="container">
+  <h2>Seven supported emotions</h2><p class="text-muted mb-4">Class order matches the training dataset folders.</p>
+  <div class="row g-3">
+    {% set icons = {'angry':'😠','disgust':'🤢','fear':'😨','happy':'😊','neutral':'😐','sad':'😢','surprise':'😮'} %}
+    {% for e in EMOTIONS %}<div class="col-6 col-md-3 col-lg"><div class="emo-tile"><span>{{ icons[e] }}</span>{{ e }}</div></div>{% endfor %}
+  </div>
+</div></section>
+
+<section class="section bg-white border-top border-bottom" id="objectives"><div class="container">
+  <h2>Project objectives</h2>
+  <div class="row g-4 mt-1">
+    {% for icon, t, d in [
+      ('bi-bullseye','Accurate recognition','Classify seven basic facial expressions with calibrated confidence for every prediction.'),
+      ('bi-globe-americas','Reduce domain shift','Evaluate how adversarial adaptation (DANN) improves generalisation across datasets such as FER and RAF-DB.'),
+      ('bi-lightbulb','Counterfactual robustness','Show that separating emotion from nuisance factors (CNCL-IR) yields features that survive interventions.'),
+      ('bi-clipboard-data','Transparent evaluation','Compare accuracy, precision, recall, F1, training and testing time using real saved evaluation results.'),
+      ('bi-window-stack','Deployable application','Provide a secure Flask web application with authentication, history, reports and an admin console.')] %}
+    <div class="col-md-6 col-lg-4"><div class="d-flex gap-3"><div class="ico ico-blue stat" style="width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#eaf1ff;color:#2563eb;font-size:1.2rem;flex:none"><i class="bi {{ icon }}"></i></div>
+      <div><h6 class="mb-1">{{ t }}</h6><p class="text-muted small mb-0">{{ d }}</p></div></div></div>
+    {% endfor %}
+  </div>
+</div></section>
+
+<section class="section" id="tech"><div class="container">
+  <h2>Technology stack</h2>
+  <div class="mt-3">
+    {% for t in ['HTML5','CSS3','JavaScript','Bootstrap 5','Chart.js','Python','Flask','REST API','PyTorch','Torchvision','OpenCV','Pillow','NumPy','Pandas','Scikit-learn','SQLAlchemy','SQLite','MySQL'] %}<span class="tech-pill">{{ t }}</span>{% endfor %}
+  </div>
+</div></section>
+<footer class="footer"><div class="container d-flex flex-wrap justify-content-between gap-2"><span>{{ PROJECT_TITLE }}</span><span>M.Sc. Data Science Final-Year Project</span></div></footer>
+{% endblock %}

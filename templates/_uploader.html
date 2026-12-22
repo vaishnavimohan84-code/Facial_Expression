@@ -1,0 +1,50 @@
+{# Reusable upload component. Params: mode = "single" | "compare" | "both" #}
+<div id="uploader" data-mode="{{ mode }}" data-max-mb="{{ MAX_UPLOAD_MB }}">
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card-x">
+        <h5><i class="bi bi-image me-2 text-primary"></i>1. Select a facial image</h5>
+        <div id="dropzone" class="dropzone" tabindex="0">
+          <i class="bi bi-cloud-arrow-up"></i>
+          <div class="fw-semibold mt-2">Drag &amp; drop an image here, or click to browse</div>
+          <div class="text-muted small">JPG, JPEG or PNG · up to {{ MAX_UPLOAD_MB }} MB</div>
+        </div>
+        <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>
+        <div id="previewBox" class="text-center mt-3" hidden>
+          <div class="preview-wrap"><img id="previewImg" alt="Selected image preview"></div>
+          <div class="small text-muted mt-2" id="fileMeta"></div>
+          <div class="d-flex gap-2 justify-content-center mt-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="replaceBtn"><i class="bi bi-arrow-repeat me-1"></i>Replace</button>
+            <button type="button" class="btn btn-outline-danger btn-sm" id="removeBtn"><i class="bi bi-trash me-1"></i>Remove</button>
+          </div>
+        </div>
+        <div id="fileError" class="alert alert-danger mt-3 py-2 mb-0" hidden></div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card-x">
+        <h5><i class="bi bi-cpu me-2 text-primary"></i>2. Choose how to analyse it</h5>
+        <div class="algo-pick mb-3" id="algoPick">
+          {% for slug, a in ALGORITHMS.items() %}
+          <div><input type="radio" name="algorithm" id="alg-{{ slug }}" value="{{ slug }}" {% if loop.first and mode != 'compare' %}checked{% endif %} {% if mode == 'compare' %}disabled{% endif %}>
+            <label for="alg-{{ slug }}"><b>{{ a.name }}</b><span>{{ 'Baseline CNN' if slug=='cnn' else 'Domain-adversarial' if slug=='dann' else 'Pretrained reliable classifier' if slug=='vit' else 'Proposed method' }}</span></label></div>
+          {% endfor %}
+          {% if mode != 'single' %}
+          <div><input type="radio" name="algorithm" id="alg-compare" value="compare" {% if mode == 'compare' %}checked{% endif %}>
+            <label for="alg-compare"><b>All four</b><span>Compare CNN · DANN · CNCL-IR · Vision Transformer</span></label></div>
+          {% endif %}
+        </div>
+        <div class="form-check form-switch mb-3">
+          <input class="form-check-input" type="checkbox" id="allowFull" checked>
+          <label class="form-check-label" for="allowFull">Predict on the full image if no face is detected</label>
+        </div>
+        <button class="btn btn-primary w-100 py-2" id="submitBtn" disabled><i class="bi bi-magic me-2"></i>Analyse emotion</button>
+        <div class="processing mt-3" id="processing"><div class="spinner-border spinner-border-sm"></div><span>Detecting face and running the trained model…</span></div>
+        <div id="submitError" class="alert alert-danger mt-3 mb-0" hidden></div>
+        <div id="submitWarn" class="alert alert-warning mt-3 mb-0" hidden></div>
+        <hr>
+        <p class="small text-muted mb-0"><i class="bi bi-shield-check me-1"></i>Images are stored privately and visible only to your account. Faces are detected with OpenCV and cropped before being passed to the model.</p>
+      </div>
+    </div>
+  </div>
+</div>

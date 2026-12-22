@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% macro nav(endpoint, icon, label) %}
+  <a href="{{ url_for(endpoint) }}" class="{{ 'active' if request.endpoint == endpoint else '' }}"><i class="bi {{ icon }}"></i>{{ label }}</a>
+{% endmacro %}
+{% block body %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('dashboard.dashboard_page') }}"><span class="brand-logo"><i class="bi bi-emoji-smile"></i></span> FER Analytics</a>
+    <nav class="side-nav">
+      {{ nav('dashboard.dashboard_page', 'bi-house-door', 'Dashboard') }}
+      {{ nav('prediction.upload_page', 'bi-cloud-arrow-up', 'Image Upload') }}
+      {{ nav('prediction.prediction_page', 'bi-emoji-smile', 'Emotion Prediction') }}
+      {{ nav('prediction.comparison_page', 'bi-bar-chart-steps', 'Algorithm Comparison') }}
+      {{ nav('dashboard.performance_page', 'bi-speedometer2', 'Model Performance') }}
+      {{ nav('prediction.history_page', 'bi-clock-history', 'Prediction History') }}
+      {{ nav('reports.reports_page', 'bi-file-earmark-text', 'Reports') }}
+      {{ nav('auth.profile_page', 'bi-person-circle', 'Profile') }}
+      {% if current_user.is_admin %}
+        <div class="label">ADMINISTRATION</div>
+        {{ nav('admin.admin_page', 'bi-shield-lock', 'Admin Dashboard') }}
+      {% endif %}
+      <div class="label">PLATFORM</div>
+      <a href="{{ url_for('auth.home') }}"><i class="bi bi-globe2"></i>Project Home</a>
+    </nav>
+    <div class="side-user">
+      <div class="avatar">{{ current_user.name[:1]|upper }}</div>
+      <div class="flex-grow-1 text-truncate"><div class="text-truncate fw-semibold">{{ current_user.name }}</div><small>{{ current_user.role }}</small></div>
+      <form method="post" action="{{ url_for('auth.logout_page') }}" class="m-0">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-sm text-white-50" title="Sign out"><i class="bi bi-box-arrow-right fs-5"></i></button>
+      </form>
+    </div>
+  </aside>
+  <div class="sidebar-backdrop"></div>
+  <div class="main">
+    <header class="topbar">
+      <button class="btn-icon" id="menuToggle" aria-label="Menu"><i class="bi bi-list"></i></button>
+      <div class="fw-semibold d-none d-md-block text-muted">Enhancing Facial Expression Recognition · Domain Adaptation &amp; Counterfactual Learning</div>
+      <div class="ms-auto d-flex gap-2 align-items-center">
+        <a class="btn btn-primary btn-sm px-3" href="{{ url_for('prediction.upload_page') }}"><i class="bi bi-plus-lg me-1"></i>New prediction</a>
+      </div>
+    </header>
+    <main class="page">
+      {% include '_flash.html' %}
+      {% block page %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

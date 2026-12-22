@@ -1,0 +1,11 @@
+{% extends "layout_app.html" %}
+{% block title %}Image Upload{% endblock %}
+{% block page %}
+<div class="page-head"><div><h1>Image Upload</h1><p>Upload a face image, preview it, then run one algorithm or compare all four.</p></div></div>
+{% set mode = 'both' %}
+<div id="uploadWrap">{% include '_uploader.html' %}</div>
+{% endblock %}
+{% block scripts %}
+<script>document.getElementById("uploader").dataset.redirect = "true";</script>
+<script src="{{ url_for('static', filename='js/uploader.js') }}"></script>
+{% endblock %}
